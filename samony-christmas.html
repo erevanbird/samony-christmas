@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas post for Samony</title>
+<meta name="claude:search" content="A snowy, tap-through Christmas storybook card drawn as vintage postage stamps. Readers follow a short winter story until Santa delivers a card they can open.">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--night:#262d39;--red:#b12228;--pink:#f2cdbd;--green:#4b6a52;--blue:#76839b;--mint:#86a89a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow-x:hidden;background:var(--night);color:var(--pink);font-family:'Courier Prime',Courier,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.stamp{flex:none;width:300px;height:380px;padding:14px;background:radial-gradient(circle,var(--night) 6px,#0000 6.5px) -10px -10px/20px 20px,var(--edge)}
+svg{display:block;width:272px;height:352px;background:var(--bg)}
+svg text{font-family:'Yellowtail',cursive;fill:var(--pink);text-anchor:middle}
+p{margin:0;max-width:34ch;line-height:1.5;min-height:3em}
+button{font:inherit;background:var(--pink);color:var(--red);border:0;border-radius:40px;padding:12px 28px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#card{position:fixed;inset:0;z-index:4;background:#262d39ee;display:none;place-items:center;padding:20px}
+#card.open{display:grid}
+.letter{background:var(--pink);color:var(--red);border:8px double var(--red);padding:24px;max-width:360px;max-height:90%;overflow:auto;line-height:1.6}
+.letter h1{font:400 2.4rem 'Yellowtail',cursive;margin:0 0 8px}
+.letter p{margin:0 auto 14px}
+.in{animation:in .9s ease-out}
+@keyframes in{from{transform:translateX(70%) rotate(8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="stamp" id="stamp"><svg id="art" viewBox="0 0 200 250" role="img"></svg></div>
+<p id="line" aria-live="polite"></p>
+<button id="next"></button>
+<div id="card"><div class="letter">
+<h1>Merry Christmas, Samony</h1>
+<p>I hope your days are warm, your cocoa is extra sweet and every little wish finds its way to you.</p>
+<p>Thank you for being my friend. You make the whole year feel a bit more like Christmas.</p>
+<p>With love and warm hugs,<br>your friend</p>
+<button id="again">Read the story again</button>
+</div></div>
+<script>
+const P='#f2cdbd',R='#b12228',G='#4b6a52',B='#76839b',M='#86a89a',N='#262d39';
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const r=(x,y,w,h,f,o=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o}" fill="${f}"/>`;
+const p=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+const t=(s,y,z=30)=>`<text x="100" y="${y}" font-size="${z}">${s}</text>`;
+const hill=p('M0 205Q60 180 120 205T200 195V250H0Z',P);
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${r(-6,40,12,18,P)+p('M0-60L28-20H14L40 15H24L50 45H-50L-24 15H-40L-14-20H-28Z',M)+p('M-18-12Q2 2 22-10M-30 24Q0 42 34 18','none',R,4)+c(0,-62,7,P)+c(-9,6,4,R)+c(14,31,4,R)}</g>`;
+const gift=(x,y,f)=>r(x,y,30,24,f)+r(x+12,y,6,24,P)+p(`M${x+15} ${y}q-16-14-10 0M${x+15} ${y}q16-14 10 0`,'none',P,3);
+const santa=r(62,205,30,16,N,6)+r(108,205,30,16,N,6)
++p('M62 130Q100 100 138 130L150 210H50Z',R)+r(52,172,96,13,N)+r(91,170,18,17,P,3)+r(50,202,100,12,P,6)
++c(100,99,27,'#e8a98f')+p('M70 103Q66 150 100 160Q134 150 130 103Q115 120 100 110Q85 120 70 103Z','#fff')
++c(90,94,3,N)+c(110,94,3,N)+c(100,103,6,'#d9786a')
++p('M72 80Q92 30 140 62L128 82Z',R)+r(68,74,64,12,'#fff',6)+c(142,64,9,'#fff')
++`<g transform="rotate(-8 140 160)">${r(118,143,56,38,'#fff',3)+p('M118 145l28 20 28-20','none',R,2)+c(146,166,6,R)}</g>`+c(122,172,9,G);
+const S=[
+[R,P,t('A Christmas',65,34)+t('post for',105,34)+t('Samony',160,54)+p('M70 195H130','none',P,2)+c(100,195,9,P),'A little story is waiting for you.','Open the story'],
+[G,R,c(160,40,18,P)+c(152,35,16,G)+hill+r(55,140,90,65,R)+p('M45 145L100 95L155 145Z',N)+p('M45 143L100 93L155 143','none','#fff',9)+r(68,157,24,22,P)+r(110,162,20,43,G)+tree(170,185,.5),'Once upon a snowy December night, the whole town turned quiet and soft.','Go inside'],
+[R,G,t('Festive joy',45)+tree(100,135,1.25)+gift(35,190,G)+gift(135,190,B),'Inside, the tree was glowing and the presents were wrapped with care.','Make some cocoa'],
+[P,B,`<g fill="${R}">${r(55,115,75,75,R,14)}</g>`+p('M130 130q35 5 0 40','none',R,11)+r(55,135,75,12,P)+r(68,105,20,18,'#fff',5)+r(92,108,20,15,'#fff',5)+p('M75 90q-15-20 0-40M105 90q-15-20 0-40','none',B,5)+`<text x="100" y="230" font-size="32" style="fill:${R}">Warm hugs</text>`,'There was hot cocoa, warm socks and a wish made for someone very special.','Look outside'],
+[N,B,c(100,100,55,P)+p('M10 165Q70 185 135 150','none',P,2)+r(125,130,48,22,R,8)+p('M118 157h58q12 0 8-12','none',P,4)+c(142,120,12,R)+c(142,108,8,'#e8a98f')+[30,65].map(x=>r(x-12,155,26,13,N,6)+c(x+14,151,7,N)+p(`M${x-8} 165v14M${x+8} 165v14M${x+14} 145l5-12`,'none',N,4)).join('')+c(86,153,4,R)+hill,'Far away, jingle bells rang. Someone was on his way with a delivery.','Who is it?'],
+[G,R,t('Special delivery',40)+hill+santa,'Ho ho ho! “Samony? I have a card with your name on it.”','Take the card']];
+let i=0;
+const $=id=>document.getElementById(id);
+function show(){const[bg,edge,art,line,label]=S[i],a=$('art'),s=$('stamp');
+a.style.setProperty('--bg',bg);s.style.setProperty('--edge',edge);
+let f='';for(let k=0;k<22;k++)f+=c((k*73)%190+5,(k*47)%240+5,k%3?1:2,bg===P?B:P);
+a.innerHTML=f+art;a.setAttribute('aria-label',line);$('line').textContent=line;$('next').textContent=label;
+s.classList.remove('in');void s.offsetWidth;s.classList.add('in')}
+$('next').onclick=()=>{if(i<S.length-1){i++;show()}else $('card').classList.add('open')};
+$('again').onclick=()=>{i=0;$('card').classList.remove('open');show()};
+show();
+const v=$('snow'),x=v.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const F=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.5+1,s:Math.random()*.0015+.0006}));
+function snow(n=0){if(v.width!==innerWidth||v.height!==innerHeight){v.width=innerWidth;v.height=innerHeight}
+x.clearRect(0,0,v.width,v.height);x.fillStyle='rgba(255,255,255,.8)';
+for(const f of F){if(!still){f.y=(f.y+f.s)%1}x.beginPath();x.arc(f.x*v.width+Math.sin(n/900+f.r*5)*12,f.y*v.height,f.r,0,7);x.fill()}
+requestAnimationFrame(snow)}
+snow();
+</script>
+</body>
+</html>
